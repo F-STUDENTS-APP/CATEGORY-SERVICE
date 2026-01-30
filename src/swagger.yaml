@@ -49,6 +49,7 @@ components:
           nullable: true
         achievementType:
           type: string
+          enum: [ACADEMIC, NON_ACADEMIC, SPORTS, ARTS, SCIENCE, TECHNOLOGY, LANGUAGE, RELIGIOUS, SOCIAL, OTHER]
           nullable: true
         basePoints:
           type: integer
@@ -184,6 +185,7 @@ paths:
                   enum: [VIOLATION, ACHIEVEMENT]
                 parentId:
                   type: string
+                  format: uuid
                 severity:
                   type: string
                   enum: [RINGAN, SEDANG, BERAT]
@@ -197,6 +199,7 @@ paths:
                   type: string
                 achievementType:
                   type: string
+                  enum: [ACADEMIC, NON_ACADEMIC, SPORTS, ARTS, SCIENCE, TECHNOLOGY, LANGUAGE, RELIGIOUS, SOCIAL, OTHER]
                 basePoints:
                   type: integer
                 icon:
