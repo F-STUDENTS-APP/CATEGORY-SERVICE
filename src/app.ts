@@ -16,12 +16,34 @@ dotenv.config();
 const app = express();
 const port = process.env.PORT || 3006;
 
+// Middleware
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginEmbedderPolicy: false,
+  }),
+);
+
 // Swagger Documentation
 const swaggerDocument = YAML.load(path.join(__dirname, './swagger.yaml'));
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-// Middleware
-app.use(helmet());
+// Dynamically set server URL for Swagger Spec
+const serverUrl = process.env.VERCEL_URL
+  ? `https://${process.env.VERCEL_URL}/api/v1/categories`
+  : `http://localhost:${port}/api/v1/categories`;
+
+swaggerDocument.servers = [{ url: serverUrl }];
+
+const swaggerOptions = {
+  customCssUrl: 'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.0.0/swagger-ui.min.css',
+  customJs: [
+    'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.0.0/swagger-ui-bundle.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.0.0/swagger-ui-standalone-preset.min.js',
+  ],
+};
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, swaggerOptions));
+
 app.use(
   cors({
     origin: process.env.ALLOWED_ORIGINS?.split(',') || '*',
