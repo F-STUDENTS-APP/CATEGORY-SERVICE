@@ -5,11 +5,11 @@ import cookieParser from 'cookie-parser';
 import 'express-async-errors';
 import dotenv from 'dotenv';
 import logger from './config/logger';
-import { sendError } from './utils/response';
-
 import swaggerUi from 'swagger-ui-express';
 import YAML from 'yamljs';
 import path from 'path';
+import { errorHandler } from '@common/middlewares/error.handler';
+import { healthCheck } from '@common/utils/health';
 
 dotenv.config();
 
@@ -62,24 +62,16 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 
 // Routes
 import categoryRoutes from './routes/category.routes';
-
 app.use('/api/v1/categories', categoryRoutes);
 
 app.get('/', (req: Request, res: Response) => {
   res.redirect('/api-docs');
 });
 
-app.get('/health', (req: Request, res: Response) => {
-  res.status(200).json({ status: 'OK', service: 'category-service' });
-});
+app.get('/health', healthCheck('category-service'));
 
 // Error handling
-app.use((err: any, req: Request, res: Response, next: NextFunction) => {
-  logger.error(err.stack);
-  const status = err.statusCode || 500;
-  const message = err.message || 'Internal Server Error';
-  sendError(res, status, message);
-});
+app.use(errorHandler);
 
 if (process.env.NODE_ENV !== 'test') {
   app.listen(port, () => {
